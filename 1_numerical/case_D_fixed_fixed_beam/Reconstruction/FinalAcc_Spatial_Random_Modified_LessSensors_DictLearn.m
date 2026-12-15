@@ -1,0 +1,84 @@
+% -------------------------------------------------------------------------
+% Part of the code for: D. Jana, S. Nagarajaiah (2023).
+% "Data-driven full-field vibration response estimation from limited measurements in real-time using dictionary learning and compressive sensing"
+% Engineering Structures. https://doi.org/10.1016/j.engstruct.2022.115280
+% If you use this code, please cite the paper above. (MIT License)
+% -------------------------------------------------------------------------
+clc; clear; close all
+
+
+%% here i'm getting the profile of the sparse coefficient using less sensors to check whether 
+
+load VertDispRespFF2.mat
+Input = VertDispResp;
+
+L=50; % total length of the beam is 10 m
+Nel=1000; % say the number of elements in the finite element modelling
+
+h=L/Nel;        %length of each element in meter
+SpatialFunction=0:h:L;
+
+load Case0_DL_HH_Healthy_Disp.mat
+% figure; for i=1:500; plot(D(:,i)); hold on; pause; clf; end
+Binv = normc(D);
+
+SensorNo=10;
+
+% random sensor location
+q=randperm(Nel-1)+1;
+K=SensorNo;
+T_sense=SpatialFunction(q(1:K));
+q_select=[1, q(1:K), Nel+1];
+
+%creating measurement matrix
+A=Binv(q_select,:);
+
+Scaling= 10^8;
+
+%%
+
+WorkingWith=Input(12000, 1:end)*Scaling;
+
+y=(WorkingWith(q_select))';
+Y_sense=WorkingWith( q(1:K));
+
+figure(1); stem(q_select, y); hold on; plot([0 1001], [0 0]); hold on; plot(WorkingWith)
+
+lambda=0.01; % if lambda is reduced, then it is spitting up more non-zero coefficient ( hence if you are using more no of sensors, try to increase the value of lambda)
+
+rel_tol=0.01;     % study the variation in lambda
+[xp, status]=l1_ls(A, y, lambda, rel_tol);
+
+figure; stem(xp); %hold on; plot(x_original)
+
+%recovered signal in time domain
+xprec=real(Binv*xp);
+% xprec_pre=real(Binv*xp);
+
+% xprec=xprec_pre*y_std+y_mean;
+
+figure
+plot(WorkingWith);
+hold on
+plot(xprec)
+
+figure(5)
+subplot(2,2,1); plot(SpatialFunction, WorkingWith/Scaling , 'b', 'LineWidth', 2); hold on; scatter(T_sense, Y_sense/Scaling, 100, 'filled' , 'k'); hold on;
+plot(SpatialFunction, xprec/Scaling ,'--r', 'LineWidth', 2); 
+set(gca, 'Box', 'on' , 'TickDir' , 'in' ,'TickLength'  , [.015 .015] , 'XMinorTick' , 'off' ,'YMinorTick', 'off', 'XGrid' , 'on' ,'YGrid', 'on', 'LineWidth' , 2 ); xlim([0 50])
+% xlabel('Distance from Left (m)','fontsize',24,'fontweight','bold','FontName','Times New Roman');
+set(gca,'FontSize',24,'fontweight','bold','FontName','Times New Roman','linewidth',1.5)
+ylabel('Displacement at 2 sec (m)','fontsize',24,'fontweight','bold','FontName'   , 'Times New Roman');
+legend({'Original', 'Random Sampled', 'Reconstructed'},'Location','southeast','FontSize',24,'fontweight','bold','FontName'   , 'Times New Roman')  
+title('(a) Reconstruction using random sampling', 'FontSize',24,'fontweight','bold','FontName'   , 'Times New Roman')
+
+subplot(222); stem(xp ,'b', 'LineWidth', 1); 
+xlim([-1 301])
+% xlabel('Basis','fontsize',24,'fontweight','bold','FontName','Times New Roman');
+ set(gca,'FontSize',24,'fontweight','bold','FontName','Times New Roman','linewidth',1.5)
+ylabel('Amplitude','fontsize',24,'fontweight','bold','FontName'   , 'Times New Roman');
+ title('(b) Sparse Solution', 'FontSize',24,'fontweight','bold','FontName'   , 'Times New Roman')
+ 
+ 
+ 
+ 

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper listed under preferred-citation."
+title: "dictionary-learning-full-field-vibration"
+type: software
+authors:
+  - family-names: "Jana"
+    given-names: "Debasish"
+  - family-names: "Nagarajaiah"
+    given-names: "Satish"
+license: MIT
+repository-code: "https://github.com/djdebasish93/dictionary-learning-full-field-vibration"
+preferred-citation:
+  type: article
+  title: "Data-driven full-field vibration response estimation from limited measurements in real-time using dictionary learning and compressive sensing"
+  authors:
+    - family-names: "Jana"
+      given-names: "Debasish"
+    - family-names: "Nagarajaiah"
+      given-names: "Satish"
+  journal: "Engineering Structures"
+  volume: "275"
+  start: "115280"
+  year: 2023
+  doi: "10.1016/j.engstruct.2022.115280"
